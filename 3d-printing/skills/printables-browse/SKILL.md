@@ -12,3 +12,5 @@ David prefers the `browse` tool from https://github.com/anomalyco/browse to oper
 On nest, the managed `simba-personal-browser` Chromium has a lifecycle broker and exclusive profile ownership. Follow the current homelab `AGENTS.md` and browser configuration, acquire the agent flow, and release only your own invocation. As of 2026-12-11 its configuration permits only the anti-captcha extension, so `browse` cannot pair without changing the browser service. Direct website requests from nest received HTTP 403, but Chromium successfully downloaded STL files from Printables. EasyPrint displayed a login screen in that browser profile. Verify the current state before relying on these observations.
 
 When a repeatable client would help and a browser interaction is available, follow `~/.agents/skills/scrape-via-recorded-client/SKILL.md`; never save authentication-bearing HARs in a repository.
+
+For a chosen model file, follow the sibling `../printables-download/SKILL.md` for the download and verification workflow.
