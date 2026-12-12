@@ -13,7 +13,9 @@ Use `@jscad/modeling` to define geometry and export `main` and optionally
 clickable; update after edits and verify the resulting model and parameters.
 
 Save the editable `.js` source with the editor's **CTRL+S to save and update**
-control and retain it in a private, backed-up workspace. Reopen the source by
+control and retain it in a private, backed-up workspace. The upstream save
+path uses `showSaveFilePicker`; use a browser that supports the File System
+Access API and verify the file was actually written. Reopen the source by
 dragging it into the editor. Browser state alone is not cross-device storage.
 Export STL or 3MF separately for slicing; meshes do not retain editable code.
 Use the PancakeSlicer specialist skill for MK4S import and preparation. A
