@@ -12,6 +12,8 @@ David uses a Prusa MK4S and prefers a browser-based, self-hosted workflow. The n
 - Monitoring the printer or accessing Prusa Connect Local: read `skills/prusa-connect/SKILL.md` inside this skill.
 - Printer-local PrusaLink access and prompts: read `skills/prusa-link/SKILL.md` inside this skill.
 - Browsing projects or slicing on the self-hosted PancakeSlicer: read `skills/pancake-slicer/SKILL.md` inside this skill.
+- Visual parametric CAD in SolidCraft: read `skills/solidcraft/SKILL.md` inside this skill.
+- Code-driven parametric CAD in JSCAD: read `skills/jscad/SKILL.md` inside this skill.
 - For nest, networking, Prusa Connect deployment and printer infrastructure, follow the homelab repository's `AGENTS.md` and applicable skills before acting. The printer is on `nest-iot`; consult the current homelab configuration rather than assuming addresses or service status.
 - Pick a model and material profile matching the actual printer, nozzle and loaded filament. Preview and check the printer and bed before starting an authorized print. Report actual results rather than implying an upload or print happened.
 - Prusa Connect Local is self-hosted; EasyPrint on Printables is an external service. David accepted it for the initial setup; do not describe it as self-hosted.
