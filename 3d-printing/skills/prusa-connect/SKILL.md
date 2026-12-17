@@ -22,3 +22,9 @@ On nest, use the scripts in this directory. They read the SOPS-managed API key f
 Open `https://prusa.gnez.do/settings/tokens` in the browser, authenticate with the local account from Vaultwarden using the homelab `bitwarden-cli` skill, and choose **New credential**. Name it for its consumer, select **Operate**, and set **365** days, as David requested. The key is displayed only once. Transfer it directly from the browser to the SOPS process over stdin, never through chat, logs, arguments or a shell variable visible to other users. In a homelab task worktree, encrypt it with `sops encrypt --input-type binary --output-type json --filename-override secrets/prusa-connect-api.sops` reading stdin and write the encrypted output to `secrets/prusa-connect-api.sops`. Follow `/home/david/homelab/.agents/skills/homelab-sops/SKILL.md`, the existing creation rule and sops-nix declaration. Verify a read-only request with the new key before revoking an old key. Keep permissions restricted to David and apply the homelab deployment workflow for durable activation. The current key expires 2027-12-11.
 
 The status scripts poll the API; they do not prove first-layer adhesion or print quality. Consult the current homelab documentation before making service changes. Do not start, pause or stop a print unless the user has authorized the action.
+
+## Printer dialogs (2026-12-17)
+
+Read the dialog from `get.sh /api/v1/devices/DEVICE_ID` (`/dialog/id`, `/dialog/code`, `/dialog/buttons`). To press a button, `post.sh /api/v1/devices/DEVICE_ID/commands BODY` with
+`{"verb":"core.command.dialog_action","args":{"dialog_id":"<id as string>","button":"<one of /dialog/buttons>"},"key":"<random 32 hex>"}`.
+Press only a button David chose for that exact dialog, and re-read the dialog id first. Known code: 26805 = filament type in G-code differs from the loaded type.
