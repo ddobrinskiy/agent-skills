@@ -12,7 +12,7 @@ Reference implementations in the SIMBA vault:
 
 - `40_resources/3d_printing/projects/savcity-bedroom/viewer/scene.js` and its built HTML:
   palette, lighting, orthographic camera and view presets to copy.
-- `40_resources/3d_printing/projects/hsw-wall/camera-mount-sketch.html`:
+- `40_resources/3d_printing/projects/hsw-camera-mount/camera-mount-sketch.html`:
   labeled object callouts, true-scale HSW panel, transparent wall from behind, camera POV preview.
 
 ## Delivery loop
