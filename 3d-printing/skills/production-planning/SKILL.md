@@ -1,0 +1,67 @@
+---
+name: production-planning
+description: Plan when David's MK4S prints - only while nobody is at home - from the family calendar «Крысиная Жизнь». MPS (weekly plan), FCS (one ready plate per free window), the daily 08:00 Telegram post in the «3D-печать» topic, and how to act on David's answers there.
+---
+
+# Production planning: MPS and FCS
+
+David uses two production terms (David, 2026-12-17):
+- **MPS** (master production schedule): the plan for the week, which plate goes into which window.
+- **FCS** (finite capacity scheduling): a plate goes only into a real window that is long enough.
+
+## Hard rules (David, 2026-12-17)
+
+1. **The printer runs only when nobody is at home.** Nobody means neither David nor Vika, and no guests or cleaner.
+2. **No night printing.** The noise wakes Vika. A print starts and ends between `day_start` and `day_end` (08:00-23:00).
+3. **One hour before and after every away event.** Vika leaves an hour early and comes back about an hour after the event. The same buffer applies to David.
+4. **One plate per window.** Only a person can clear the bed. A plate fits a window when `est_min` + 10% + 15 min of heating ≤ the window.
+5. Overnight starts described elsewhere in the 3d-printing skill are retired. Schedule every start inside a window.
+
+## Who is where: the calendar
+
+The family calendar is «Крысиная Жизнь». Read it with `family-calendar list` on nest (JSON on stdin), never with Google credentials.
+On the laptop use `ssh nest family-calendar list`. Details: homelab `modules/calendar-editor/README.md`.
+
+Rules that turn an event into presence are in the vault file `40_resources/3d_printing/schedule/calendar-rules.yaml`:
+- David signs his events `Di …`, `Давид — …` or with «котик». Everything else is Vika's by default.
+- `both`: joint outings (birthdays, parties, cinema, the maternity hospital). Both leave.
+- `occupied`: someone else is at home (cleaning, guests who come to us). Printing is blocked.
+- `ignore`: calls, reminders, pregnancy milestones. Nobody leaves.
+- `overrides`: David's answers about single events, by event id or exact title.
+
+When David answers in the topic («Даша приходит к нам», «на Rockout я хожу онлайн»), change the rules file at once:
+a recurring pattern goes into `both`, `occupied`, `ignore` or `owners`; a single event goes into `overrides`. Commit the vault change.
+
+## The planner script
+
+`/home/david/simba/scripts/3d-printing/print_plan.py` (uv script, run with `uv run`).
+
+```sh
+uv run /home/david/simba/scripts/3d-printing/print_plan.py --days 7 --out /tmp/3d-print-plan --write-schedule
+```
+
+It reads the calendar, applies the rules, finds windows, takes plates from the project cards (`status: ready|printing`,
+plate `state: todo` with `est_min`, sorted by `want`, `priority`, longest first) and gives each window the first plate that fits.
+It writes `plan-YYYYMMDD.png`, `plan.json` and `summary.md` into `--out` and prints the summary.
+`--write-schedule` also updates `40_resources/3d_printing/Production Schedule.md` and `schedule/plan.png` in the vault: this is the MPS.
+Use `--start YYYY-MM-DD` for another week and `--events FILE` to test with saved calendar JSON.
+Project cards: see `../project-cards/SKILL.md`.
+
+## Telegram topic «3D-печать»
+
+David's private chat with Hermes has the topic «3D-печать» 🖨 (chat `498945`, thread `552027`). All 3D-printing talk goes there.
+The Hermes cron job «3D-печать — утренний план MPS» runs every day at 08:00 Moscow time and posts:
+1. The PNG timeline (`MEDIA:<png path>` on its own line).
+2. The summary: windows with the proposed plate, ready plates without a window, `want: now` projects that need slicing or design, and the events the rules guessed.
+3. At most three short questions. Ask only what changes the plan.
+
+Write in Russian, in short sentences, one fact per line. No emoji decoration.
+
+## Acting on David's answers
+
+- «Да, ставь» for a window: confirm the physical state with David first (filament, sheet, clear bed), then schedule the start
+  with the scheduled-print procedure of the 3d-printing skill, inside the window. Set the plate to `scheduled`.
+- Just before the start, check the calendar again. If the window no longer fits, do not start; tell David.
+- Optional extra check: David's phone presence in Home Assistant (homelab `modules/presence-mqtt`). It covers only David's phone,
+  so it never proves that Vika is away.
+- After the print: update the plate and the Print Log (see `../project-cards/SKILL.md`).
