@@ -65,3 +65,9 @@ Write in Russian, in short sentences, one fact per line. No emoji decoration.
 - Optional extra check: David's phone presence in Home Assistant (homelab `modules/presence-mqtt`). It covers only David's phone,
   so it never proves that Vika is away.
 - After the print: update the plate and the Print Log (see `../project-cards/SKILL.md`).
+
+## Plate order and filament changes (2026-12-17)
+
+- Plates of one project go in card order. Put a trial (fit-check) plate first: the planner gives a later plate a window only after every earlier todo plate of that project has one.
+- Give a card or a plate `spool: <Spoolman id>`. The planner reads the loaded spool from FilaBridge and writes «До ухода смени пластик на катушку #N» when a window needs another spool. Only a person can change filament, so this line is a task for David before he leaves.
+- Plate state `printing` keeps a plate that is on the printer now out of the plan.
