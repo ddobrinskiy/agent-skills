@@ -5,6 +5,8 @@ description: Use David's self-hosted PancakeSlicer HTTP API to inspect projects,
 
 # PancakeSlicer
 
+Use this service for every plate, including fit tests and reprints. Use its API or UI for slicing, preview, estimates and authorized sends. Use David’s confirmed loaded material for temperature selection. Treat spool mapping as advisory and reconcile inventory separately. Do not silently switch to another slicer or install one when a command is missing.
+
 The service is `https://slicer.gnez.do` on nest, private to LAN and permitted tailnet clients; its `.sso.gnez.do` hostname must not be used. The live API contract is `/api/v1/openapi.json`. The service on nest also listens at `http://127.0.0.1:18668`, but use the HTTPS name for normal scripts. Its browser project list includes `3DBenchy` (`01M9K51ZXDXVVN984FFTJW1WYJ`).
 
 Use the scripts in `scripts/` for the HTTP API, independently of Prusa Connect. They require curl and jq, have no Vaultwarden dependency, and default to `https://slicer.gnez.do`; override `PANCAKE_URL` with an HTTPS origin when needed.
@@ -25,3 +27,14 @@ scripts/download.sh /slices/JOB_ID/gcode /path/to/output.gcode
 The tested starter profiles are printer `profile:mk4s-first` (MK4S 0.4, High-flow Off), filament `profile:sample-pla-215` (215 °C, 8 mm³/s), process `profile:starter-draft` and slot `slot:mk4s-first`. The 190–215 °C range applies to David's initial sample, not all PLA; verify the current filament and nozzle before choosing a profile. Start with planar slicing. Reference the real working upload/slice example in `/home/david/homelab/modules/pancakeslicer/pancakeslicer.md` or the deployed API schema; do not assume project state or IDs remain unchanged.
 
 PancakeSlicer 0.5.14 also contains a CLI. On nest, `sudo podman exec pancakeslicer /app/engine/orca-webapp-server version` checks the binary; the HTTP API scripts above avoid needing sudo. Do not use printer-control commands without authorization.
+
+## Scheduled prints
+
+Test with the live preflight data and only the printer send mocked. Separately test an expired slice, stale and unavailable tracker, IDLE with confirmed clearance, changed prior job, busy printer, pending transfer and duplicate attempt. Do not substitute ideal spool and readiness values for the live test. Test the independent Codex worker and Herdr parent delivery path separately. Follow the [global follow-up procedure](../../SKILL.md#filament-and-follow-up-responsibility-david-2026-12-17) through the terminal job result.
+
+Follow the [overnight workflow](../../SKILL.md#scheduled-and-overnight-prints) for authorization, readiness, duplicate prevention and follow-up. PancakeSlicer 0.5.14 expires finished jobs after two hours by default (`--job-ttl`, `ORCA_WEB_JOB_TTL`). A saved project can outlive its slice. Never make a scheduled start depend on a live slice ID.
+
+- At preparation, download the reviewed G-code with `scripts/download.sh /slices/JOB_ID/gcode PATH`. Use a unique filename for the plate. Save it in a private persistent directory on nest with its SHA-256, slice result, preview, exact request, input files, profile snapshots, target printer and prior job ID. Use the saved result for estimates.
+- At start, verify the saved bytes against the original digest. Send those same bytes through PancakeSlicer’s file endpoint. Use the saved connection’s `printer` field, URL-encoded as a path segment. A missing or expired slice (404/410) does not block this path. If the local file is unavailable, recover a matching copy or re-slice from the saved inputs and verify the profile, toolpaths and preview again. Never send a file that fails verification.
+- For an authorized start after preflight, use `POST /api/v1/printer-connections/{printer}/files?name={encoded_filename}&start=true` with `Content-Type: application/octet-stream` and the raw G-code body. Do not use the JSON `post.sh` wrapper or automatic HTTP retries. A dry run must mock this request. Even `start=false` uploads a file.
+- Save the transfer ID and the new job ID returned by this endpoint. Match `/printer-sends` by transfer ID, printer, filename and time. The original slice ID can differ. Confirm actual printing with Prusa Connect. A lost response requires reconciliation before any further attempt.

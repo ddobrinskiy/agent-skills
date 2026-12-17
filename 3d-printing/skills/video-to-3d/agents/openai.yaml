@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video to 3D"
+  short_description: "Reconstruct and check scaled geometry from video"
+  default_prompt: "Use $video-to-3d to reconstruct a scaled model from this video and check its dimensions."
