@@ -82,3 +82,57 @@ CLI is not installed as part of the static web service. Inspect the actual
 model and parameters rather than assuming this example applies to another
 part. The 0.62.0 `uvx` launcher on nest failed TLS certificate verification
 while fetching its binary; the checksum-verified official archive worked.
+
+## Build a shared project from the laptop (verified 2026-12-17)
+
+The shared editor rooms live on nest behind `/run/solidcraft-rooms.sock`. The
+same room text is what the web editor opens at
+`https://solidcraft.sso.gnez.do/<project>/<design>`.
+
+1. Use `solidcraft-cli` 0.62.0: download the macOS or Linux CLI archive from
+   the GitHub release, check it against `SHA256SUMS.txt`, and keep it in
+   `~/.local/bin/solidcraft-cli` (or set `SOLIDCRAFT_CLI`). Before writing
+   scripts, run `solidcraft-cli skill solidcraft-modeling` and
+   `solidcraft-cli skill solidcraft-modeling reference.md`.
+2. Keep the generator in the vault project (`cad/build_models.py`). Write
+   command scripts (`{"commands":[{"command":"solid.extrude","params":{...}}]}`),
+   build in a local frame, check with `solidcraft-cli eval script.json`, save
+   with `solidcraft-cli run script.json --save x.sc --out x.step --out x.stl`,
+   and render with `solidcraft-cli snapshot script.json --out x.png --view iso`.
+3. Assemble parts with components in the root: `component.activate {component:"root"}`,
+   then `component.create {name, parent:"root"}`; geometry commands build in
+   the active component's local frame. Place with `occurrence.move
+   {occurrence:"Name:1", to_matrix:[...12 row-major numbers...], move_grounded:true}`.
+   `component.create` without resetting the active parent nests the next
+   component inside the previous one.
+4. `file.insert_mesh` keeps the STL's own coordinates in the component;
+   `origin:true` only adds a translation to the occurrence. Compute the
+   occurrence matrix from the STL bounds directly and check the resulting
+   bbox with `eval`.
+5. Shared room text must have inline mesh arrays: `file.export` with
+   `format:"json"` writes compact design JSON with `meshes[].positions/triangles`.
+   Do not upload `document.json` from a `.sc`: it references `blobs/*.mesh`
+   that the shared room does not carry. `cad/rooms/<room>.json` is the upload
+   payload source.
+6. Create a room from the laptop (read the current rev first for updates):
+   write payload `{"base":0,"text":"<design JSON string>","actor":"Agent","project":"<project-slug>"}`
+   and
+   `ssh nest "curl -sS --unix-socket /run/solidcraft-rooms.sock -H 'Remote-User: david' -H 'Origin: https://solidcraft.sso.gnez.do' -H 'Content-Type: application/json' --data-binary @- -w '\nHTTP %{http_code}\n' http://localhost/<room>" < payload.json`.
+   Expect `{"rev":1}` and HTTP 201. Check `GET /` on the socket for the
+   project group and `GET /<room>` for the saved text. Room keys are
+   `<project>-<design>`; the web link uses the short design name:
+   `https://solidcraft.sso.gnez.do/<project>/<design>`.
+7. Previews on the library page need root-installed PNGs under
+   `/var/lib/solidcraft-rooms/exports/<room>/<rev>/`; david cannot write
+   there, so keep previews in the vault project instead.
+8. Before calling a design done, run `solidcraft-cli exec --in x.sc
+   inspect.interference '{"skip_within":"occurrence"}'` and
+   `inspect.clearance` where gaps matter. Fix unintended overlaps (for
+   example a neck touching a clamp ring or a connector touching its cutout)
+   and record the result. Mark print faces and slice through PancakeSlicer
+   separately; a SolidCraft model is not a printed part.
+
+A worked example is
+`40_resources/3d_printing/projects/hsw-camera-mount/`: assembly, two
+printable parts and a Fit room, with `cad/build_models.py`, `solidcraft/*.sc`,
+`exports/*.step|stl|glb`, `cad/rooms/*.json` and a BOM in the project card.
