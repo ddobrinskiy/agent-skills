@@ -18,6 +18,7 @@ David uses a Prusa MK4S and prefers a browser-based, self-hosted workflow. The n
 - Printer-local PrusaLink access and prompts: read `skills/prusa-link/SKILL.md` inside this skill.
 - Browsing projects or slicing on the self-hosted PancakeSlicer: read `skills/pancake-slicer/SKILL.md` inside this skill.
 - Reconstructing a room or object from video, scaling from reference sheets, and checking dimensions: read `skills/video-to-3d/SKILL.md`.
+- Quick interactive 3D sketches in one HTML file (Three.js, savcity palette, object callouts, true dimensions, transparent walls): read `skills/browser-3d-sketch/SKILL.md` inside this skill.
 - Visual parametric CAD in SolidCraft: read `skills/solidcraft/SKILL.md` inside this skill.
 - Code-driven parametric CAD in JSCAD: read `skills/jscad/SKILL.md` inside this skill.
 - For nest, networking, Prusa Connect deployment and printer infrastructure, follow the homelab repository's `AGENTS.md` and applicable skills before acting. The printer is on `nest-iot`; consult the current homelab configuration rather than assuming addresses or service status.
