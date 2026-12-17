@@ -1,6 +1,6 @@
 ---
 name: production-planning
-description: Plan when David's MK4S prints - only while nobody is at home - from the family calendar «Крысиная Жизнь». MPS (weekly plan), FCS (one ready plate per free window), the daily 08:00 Telegram post in the «3D-печать» topic, and how to act on David's answers there.
+description: Plan when David's MK4S prints - only while Vika is away (David may be home) - from the family calendar «Крысиная Жизнь». MPS (weekly plan), FCS (one ready plate per free window), the daily 08:00 Telegram post in the «3D-печать» topic, and how to act on David's answers there.
 ---
 
 # Production planning: MPS and FCS
@@ -11,9 +11,9 @@ David uses two production terms (David, 2026-12-17):
 
 ## Hard rules (David, 2026-12-17)
 
-1. **The printer runs only when nobody is at home.** Nobody means neither David nor Vika, and no guests or cleaner.
+1. **The printer runs only while Vika is away.** David at home does not matter (David, 2026-12-17: «можно печатать только когда Вика уходит из дома. При этом наличие Давида дома не важно»). Guests or a cleaner at home still block printing. `calendar-rules.yaml` lists the people who must be away in `required_away: [vika]`.
 2. **No night printing.** The noise wakes Vika. A print starts and ends between `day_start` and `day_end` (08:00-23:00).
-3. **One hour before and after every away event.** Vika leaves an hour early and comes back about an hour after the event. The same buffer applies to David.
+3. **One hour before and after every away event.** Vika leaves an hour early and comes back about an hour after the event. 
 4. **One plate per window.** Only a person can clear the bed. A plate fits a window when `est_min` + 10% + 15 min of heating ≤ the window.
 5. Overnight starts described elsewhere in the 3d-printing skill are retired. Schedule every start inside a window.
 

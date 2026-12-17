@@ -35,7 +35,7 @@ Use Herdr on nest to paste reports directly into the parent session. Resolve the
 
 ## Scheduled prints
 
-**The printer runs only when nobody is at home, never at night** (David, 2026-12-17: «Ночную печать исключаем, да. В громкий звук вики мешает спать.»). Take the start time from a free window in `skills/production-planning/SKILL.md`. The plate must finish inside that window. The procedure below still applies; read «overnight» as «in a free window» and «before bedtime» as «before David and Vika leave».
+**The printer runs only while Vika is away, never at night** (David, 2026-12-17: «Ночную печать исключаем, да. В громкий звук вики мешает спать.»; «можно печатать только когда Вика уходит из дома. При этом наличие Давида дома не важно»). Take the start time from a free window in `skills/production-planning/SKILL.md`. The plate must finish inside that window. The procedure below still applies; read «overnight» as «in a free window» and «before bedtime» as «before Vika leaves».
 
 When David asks for a scheduled print, take responsibility for getting that plate printing and verifying progress. Diagnose failures and fix recoverable problems without waiting for him to wake up. Carry the original authorization and its limits into the start and follow-up tasks. Never add a read-only restriction yourself. Honor an explicit status-only request, cancellation or time limit. (David, 2026-12-15)
 
