@@ -5,6 +5,12 @@ description: Use David's self-hosted SolidCraft browser CAD to edit parametric d
 
 # SolidCraft
 
+For a new printable part, SolidCraft is the middle of the three deliverables in the
+[new part workflow](../../SKILL.md#new-part-workflow-david-2026-12-18): HTML renderer →
+SolidCraft model (+ Fit when there are mating fits) → PancakeSlicer slice and project-card
+queue (`../project-cards/SKILL.md`). Attaching files to SolidCraft alone does not finish the
+part.
+
 ## Shared projects
 
 Always include fit models in SolidCraft (David, 2026-12-15). Put the mating

@@ -19,6 +19,42 @@ The schema, statuses and rules are in `40_resources/3d_printing/projects/README.
 - `plates`: the unit of planning. Each plate has `name`, `file`, `slice`, `est_min`, `grams` and `state: todo | scheduled | printed | failed`.
 - `blocked_by` for `on-hold`, `next` for the next physical step.
 
+## Adding a finished part to the queue
+
+When a new part is prepared (HTML renderer → SolidCraft model → PancakeSlicer slice), the
+queue entry is the card frontmatter itself. There is no separate list to append to:
+`Print Queue.base` and Print Plan both read `projects/<slug>/README.md`.
+
+Minimum card for a ready plate:
+
+```yaml
+status: ready
+want: now            # when David says «в очередь» / «сейчас»; otherwise his want value
+priority: 4
+material: PETG белый
+spool: 4
+next: Напечатать в свободное окно; на паузе вложить магниты
+plates:
+  - name: holder
+    file: ~/.local/state/3d-printing/<project>/<plate>.gcode
+    slice: https://slicer.gnez.do/api/v1/slices/<slice-id>
+    request: ~/.local/state/3d-printing/<project>/request.json
+    est_min: 88
+    grams: 20
+    spool: 4
+    state: todo
+```
+
+- `file` must point to an existing G-code file; `slice`, `request`, `est_min`, `grams` and
+  `spool` are what slicing and Print Plan need. Add the full part as a `todo` plate; do not
+  queue Fit/short test plates unless David asks to print them.
+- `want: now` puts it into «Сейчас» and lets Print Plan propose it into the first fitting
+  free window. `want: soon` / `someday` keep it in those views; `on-hold` hides it.
+- After editing the card, check that Print Plan parsed it (the plate appears in its queue or
+  a proposed window; `print_plan.py --write-schedule` updates
+  `40_resources/3d_printing/Production Schedule.md`). Only then say it is queued.
+- Commit the card and model files. Never hand-edit `Print Queue.md` or `Print Queue.base`.
+
 ## When to update a card
 
 1. **New project.** Create `projects/<kebab-slug>/README.md` with a card (`status: idea`, `want` from David, `source`). Put the downloaded files next to it.

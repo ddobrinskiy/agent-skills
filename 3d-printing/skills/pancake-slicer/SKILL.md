@@ -39,6 +39,25 @@ Follow the [overnight workflow](../../SKILL.md#scheduled-and-overnight-prints) f
 - For an authorized start after preflight, use `POST /api/v1/printer-connections/{printer}/files?name={encoded_filename}&start=true` with `Content-Type: application/octet-stream` and the raw G-code body. Do not use the JSON `post.sh` wrapper or automatic HTTP retries. A dry run must mock this request. Even `start=false` uploads a file.
 - Save the transfer ID and the new job ID returned by this endpoint. Match `/printer-sends` by transfer ID, printer, filename and time. The original slice ID can differ. Confirm actual printing with Prusa Connect. A lost response requires reconciliation before any further attempt.
 
+## Pauses for inserts and pause instructions (2026-12-18)
+
+When a plate needs a manual pause (magnets, nuts, inserts), add the pause instruction to
+the G-code comment after `M601`, for example:
+
+```gcode
+M601 ; Вложи 3 магнита 5×2 мм в три кармана заподлицо и продолжи печать.
+```
+
+Print Plan watches Prusa Connect `PAUSED` for the active slot and sends a Telegram message
+`3D print на паузе: <plate>.` followed by this instruction line. It reads `M601`, `M600`,
+`M0` and `M1`; if the pause line has no comment it falls back to the preceding `M117`.
+With several pauses it chooses the one nearest the printer's `M73` progress. Put the
+instruction in the pause comment in the language David reads (Russian), keep it to one
+short sentence, and verify the pause is before the layer that covers the pocket and that
+the executed pause appears once in the G-code. For an Orca layer-change macro the
+zero-based layer condition worked as `{if layer_num == 15}M601 ; ...{endif}` for a pause
+after layer Z = 3.0 mm; always inspect the generated G-code and confirm the layer.
+
 ## TPU and SolidCraft exports (2026-12-17)
 
 - TPU profile: `profile:mk4s-kingroon-tpu95a-black` (product Generic TPU 95A; 230 °C, bed 50 °C, 3.5 mm³/s). Its `filament_type` is `FLEX`: the MK4S firmware calls every flexible filament FLEX, and a G-code with `filament_type = TPU` stops the print with dialog 26805 (Change / Ok / Abort) even when FLEX is loaded.

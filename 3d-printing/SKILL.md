@@ -11,6 +11,16 @@ Use PancakeSlicer for every print workflow, including test pieces, full plates, 
 
 David uses a Prusa MK4S and prefers a browser-based, self-hosted workflow. The network hostname may say `prusa-mk4`; select the MK4S printer profile when slicing. Do the searching, downloading and preparation yourself when access permits; do not make him operate a website merely because it is convenient for the agent. Ask him for physical steps such as loading filament, clearing the bed and confirming printer prompts.
 
+## New part workflow (David, 2026-12-18)
+
+Making or preparing a new part means **three deliverables**, not one:
+
+1. **HTML renderer** — an interactive Three.js render/sketch in the project folder (`skills/browser-3d-sketch/SKILL.md`), published and linked from the card when David needs to see it.
+2. **SolidCraft project** — the editable parametric model in SolidCraft Live, with the complete object and a Fit tab when there are mating fits (`skills/solidcraft/SKILL.md`). Attach print files, preview and editable source to the matching revision.
+3. **Slice and queue** — slice the full printable plate in PancakeSlicer, save the request/G-code/slice, and put the plate into the queue through the project card (`skills/project-cards/SKILL.md`, `skills/production-planning/SKILL.md`): `status: ready`, `want: now` when David asked to queue (only David sets `now` otherwise), plate `state: todo` with `file`, `slice`, `request`, `est_min`, `grams`, `material`, `spool`.
+
+A render or a SolidCraft model alone is not finished work. Do not report the part done until the queue card is written and Print Plan sees it (or David explicitly stopped at the sketch/CAD stage). Never keep a separate queue list: `Print Queue.base` and Print Plan read project cards.
+
 - What is printed, what waits and what David wants now; where project files and cards live: read `skills/project-cards/SKILL.md`. Update the card after every download, slice and print.
 - When to print, free windows from the family calendar, the weekly plan (MPS/FCS) and the Telegram topic «3D-печать»: read `skills/production-planning/SKILL.md`.
 - Searching Printables, evaluating models, downloading files and verifying them: read `skills/printables-browse/SKILL.md`. Use `browse` first.

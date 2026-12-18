@@ -8,6 +8,21 @@ description: Build a quick, interactive 3D sketch of a room, mount or gadget as 
 Use this for a quick visual model to discuss a layout, mount or gadget with David in the browser.
 Use SolidCraft or JSCAD instead when the result must be a precise printable CAD part.
 
+For a new printable part, the HTML renderer is one of the three deliverables in the
+[new part workflow](../../SKILL.md#new-part-workflow-david-2026-12-18): after the sketch is
+approved continue to SolidCraft and the project-card queue.
+
+## Publishing a render URL
+
+- Bundle Three.js and every model asset inline (esbuild: `--bundle --format=iife --minify`);
+  a CDN import fails under the files host CSP.
+- Publish with `(umask 002; nest-share --private --scripts render.html)`. `files.gnez.do`
+  blocks scripts unless `--scripts` is explicit; `umask 002` keeps the dated folder and
+  policy dirs readable by Caddy. Verify HTTP 200 and the `allow-scripts` CSP header, and open
+  the real URL (not only `file://`). Give David the direct `https://files.gnez.do/...` URL.
+- Keep the editable source (`*.src.html`) beside the built file and link the render in the
+  project card.
+
 Reference implementations in the SIMBA vault:
 
 - `40_resources/3d_printing/projects/savcity-bedroom/viewer/scene.js` and its built HTML:

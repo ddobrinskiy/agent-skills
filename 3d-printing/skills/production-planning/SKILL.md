@@ -47,6 +47,16 @@ It writes `plan-YYYYMMDD.png`, `plan.json` and `summary.md` into `--out` and pri
 Use `--start YYYY-MM-DD` for another week and `--events FILE` to test with saved calendar JSON.
 Project cards: see `../project-cards/SKILL.md`.
 
+## Queue entry
+
+A finished part enters the queue through its project card only: `status: ready`,
+`want: now` when David asked to queue it, and a `state: todo` plate with `file`, `slice`,
+`request`, `est_min`, `grams` and `spool`. `40_resources/3d_printing/Print Queue.base`
+shows it in «Сейчас»; Print Plan reads the same cards and proposes the plate into the first
+fitting free window (or lists it in the right-hand queue until placed). Run
+`print_plan.py --write-schedule` (or use the Print Plan page) to update
+`Production Schedule.md`. Never keep a second queue list.
+
 ## Telegram topic «3D-печать»
 
 David's private chat with Hermes has the topic «3D-печать» 🖨 (chat `498945`, thread `552027`). All 3D-printing talk goes there.
