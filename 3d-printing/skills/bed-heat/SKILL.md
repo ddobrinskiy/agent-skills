@@ -9,22 +9,35 @@ Drying filament in a cardboard box with holes on the print bed: the printer
 must heat the bed only and stay where it is. Do not home or move the axes — the
 box sits on the bed, so a G28 or any park move would push the nozzle into it.
 
+## Default dry position
+
+`scripts/dry_position.json` holds the default position for drying, read from
+the printer's current XYZ through PrusaLink (`--use-current` saves the printer's
+current position as the new default). Current default: X250.0 Y170.0 Z220.0.
+
+Every run reads the printer status and live XYZ and refuses unless the state is
+`IDLE` or `FINISHED` and the live position matches the saved default within
+0.5 mm — heating happens where the head is parked; the script never moves it.
+If the printer stands elsewhere (for example after a print), move the head to
+the default dry position, or run `--use-current` to make the current position
+the new default. `--show-default` prints the saved default without touching the
+printer.
+
 ## Run it
 
 Use the bundled script on nest (PrusaLink status via `../prusa-link/scripts`,
-send through PancakeSlicer's printer connection, fields from prusaconnection
-`profile:mk4s-first`):
+send through PancakeSlicer's printer connection `profile:mk4s-first`):
 
 ```sh
 scripts/bed_heat.py                 # PETG, 65 C, 8 h — starts the heating job
 scripts/bed_heat.py --hours 6       # any timer, hours (max 24)
 scripts/bed_heat.py --temp 70       # other bed target
 scripts/bed_heat.py --gcode-only    # write the G-code locally, do not send
+scripts/bed_heat.py --use-current   # save the printer's current XYZ as the new dry default and run
+scripts/bed_heat.py --show-default  # print the saved default dry position
 ```
 
-The script reads the current printer state and position from PrusaLink before
-generating the file, refuses to start unless the state is `IDLE` or `FINISHED`,
-saves the G-code, plan and transfer/verify JSON under
+The script saves the G-code, plan and transfer/verify JSON under
 `~/.local/state/3d-printing/bed-heat-<timestamp>/`, sends the exact bytes with
 `start=true`, then polls PrusaLink until the printer is heating with
 `target_bed` set and the axes are unchanged.
@@ -59,9 +72,9 @@ airflow; check the printer periodically.
 
 ## Limits and safety
 
-- Only start a heating job when the printer is `IDLE` and David expects the
-  bed to be hot; an 8-hour run is unattended heat — verify the box and
-  surrounding area are clear and the printer is not covered.
+- Only start a heating job when the printer is `IDLE`/`FINISHED` and David
+  expects the bed to be hot; an 8-hour run is unattended heat — verify the box
+  and surrounding area are clear and the printer is not covered.
 - Stop early from the printer screen (Stop) or cancel the job in Prusa Connect;
   the script does not provide a stop path.
 - If a printer dialog appears, read it with Prusa Connect Local (`../prusa-connect/`)
