@@ -42,7 +42,9 @@ saves the G-code, plan and transfer/verify JSON under
   `M117` remaining-time line, so the printer stays busy and the screen updates.
 - `M140 S0` ends the heat; the file then ends — the printer goes to `FINISHED`
   and the bed cools on its own.
-- No `G28`, no `G1`, no nozzle heat, no `M84`.
+- No `G28`, no `G1`, no nozzle heat, no `M84`. Never add `M104`/`M109`:
+  drying PETG heats the bed only, nozzle target stays 0 (its reported temp can
+  still rise passively from the hot box air — that is not nozzle heating).
 - Do not add `M190 S0` after `M140 S0`: it waits for the cool-down and parks the
   job at 96 % while the bed is already off (observed on MK4S firmware 8.0.3).
 - The file has no motion, but the MK4S firmware itself lifts the Z carriage about
