@@ -202,8 +202,8 @@ def main():
 
     printer = printer_status()
     state = str(printer.get('state', '')).upper()
-    if state not in ('IDLE', 'FINISHED'):
-        die('printer is %s, not IDLE/FINISHED; refusing to start a bed-heat job' % state)
+    if state not in ('IDLE', 'FINISHED', 'STOPPED'):
+        die('printer is %s, not IDLE/FINISHED/STOPPED; refusing to start a bed-heat job' % state)
     live_position = current_position(printer)
     if any(value is None for value in live_position.values()):
         die('printer did not report its current XYZ position')

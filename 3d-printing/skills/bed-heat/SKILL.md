@@ -16,7 +16,7 @@ the printer's current XYZ through PrusaLink (`--use-current` saves the printer's
 current position as the new default). Current default: X250.0 Y170.0 Z220.0.
 
 Every run reads the printer status and live XYZ and refuses unless the state is
-`IDLE` or `FINISHED` and the live position matches the saved default within
+`IDLE`, `FINISHED` or `STOPPED` and the live position matches the saved default within
 0.5 mm — heating happens where the head is parked; the script never moves it.
 If the printer stands elsewhere (for example after a print), move the head to
 the default dry position, or run `--use-current` to make the current position
