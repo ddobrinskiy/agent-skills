@@ -24,6 +24,7 @@ A render or a SolidCraft model alone is not finished work. Do not report the par
 - What is printed, what waits and what David wants now; where project files and cards live: read `skills/project-cards/SKILL.md`. Update the card after every download, slice and print.
 - When to print, free windows from the family calendar, the weekly plan (MPS/FCS) and the Telegram topic «3D-печать»: read `skills/production-planning/SKILL.md`.
 - Searching Printables, evaluating models, downloading files and verifying them: read `skills/printables-browse/SKILL.md`. Use `browse` first.
+- Heating only the print bed to dry filament in a box on the bed (no homing or motion, timer default 8 h, PETG 65 °C): read `skills/bed-heat/SKILL.md` inside this skill.
 - Monitoring the printer or accessing Prusa Connect Local: read `skills/prusa-connect/SKILL.md` inside this skill.
 - Printer-local PrusaLink access and prompts: read `skills/prusa-link/SKILL.md` inside this skill.
 - Browsing projects or slicing on the self-hosted PancakeSlicer: read `skills/pancake-slicer/SKILL.md` inside this skill.
