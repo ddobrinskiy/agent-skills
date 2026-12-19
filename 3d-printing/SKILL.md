@@ -7,6 +7,8 @@ description: Help David find models, prepare and run prints, and troubleshoot hi
 
 For wall organizers, assume David will print the board and the accessories. Include SKÅDIS-compatible systems with printable panels. (David, 2026-12-15)
 
+For Honeycomb Storage Wall (HSW, «соты»), read [the HSW subskill](skills/hsw/SKILL.md) before choosing panels, fasteners, custom inserts or tool holders.
+
 Use PancakeSlicer for every print workflow, including test pieces, full plates, profile selection, previews, time and material estimates, G-code generation and printer sends. Load `skills/pancake-slicer/SKILL.md` before preparing any print. If a capability is missing, report the limitation and keep the work in PancakeSlicer unless David explicitly requests another slicer. (David, 2026-12-13)
 
 David uses a Prusa MK4S and prefers a browser-based, self-hosted workflow. The network hostname may say `prusa-mk4`; select the MK4S printer profile when slicing. Do the searching, downloading and preparation yourself when access permits; do not make him operate a website merely because it is convenient for the agent. Ask him for physical steps such as loading filament, clearing the bed and confirming printer prompts.

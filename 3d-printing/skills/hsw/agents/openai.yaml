@@ -1,0 +1,4 @@
+interface:
+  display_name: "HSW · Honeycomb Storage Wall"
+  short_description: "Size HSW walls, check panels and find free sockets"
+  default_prompt: "Use $hsw to find or design a holder for my Honeycomb Storage Wall and check its fit."
