@@ -1,13 +1,13 @@
 ---
 name: production-planning
-description: Plan when David's MK4S prints - only while Vika is away (David may be home) - from the family calendar «Крысиная Жизнь». MPS (weekly plan), FCS (one ready plate per free window), the daily 08:00 Telegram post in the «3D-печать» topic, and how to act on David's answers there.
+description: Plan when David's MK4S prints - only while Vika is away (David may be home) - from the family calendar «Крысиная Жизнь». MPS (weekly plan), FCS (window and changeover checks), the daily 08:00 Telegram post in the «3D-печать» topic, and how to act on David's answers there.
 ---
 
 # Production planning: MPS and FCS
 
 David uses two production terms (David, 2026-12-17):
 - **MPS** (master production schedule): the plan for the week, which plate goes into which window.
-- **FCS** (finite capacity scheduling): a plate goes only into a real window that is long enough.
+- **FCS** (finite capacity scheduling): a print may start only if it can finish inside the window.
 
 ## Hard rules (David, 2026-12-17)
 
@@ -15,6 +15,7 @@ David uses two production terms (David, 2026-12-17):
 2. **No night printing.** The noise wakes Vika. A print starts and ends between `day_start` and `day_end` (08:00-23:00).
 3. **One hour before and after every away event.** Vika leaves an hour early and comes back about an hour after the event. 
 4. **Manual placement only (David, 2026-12-19).** Never assign a queued plate to a window unless David asks. Keep a 15-minute changeover between plates. Only a person can clear the bed. A plate fits a window when `est_min` + 10% + 15 min of heating ≤ the window.
+   David can drag a queue plate into a short window for planning. Show the deficit in minutes. Keep autostart off until the plate fits. Use the same P-number in the queue, slot and history.
 5. Overnight starts described elsewhere in the 3d-printing skill are retired. Schedule every start inside a window.
 
 ## Who is where: the calendar
