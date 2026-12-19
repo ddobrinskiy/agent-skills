@@ -6,10 +6,9 @@ saved default dry position, saves it under
 ~/.local/state/3d-printing/bed-heat-<timestamp>/, and sends it to the printer
 through PancakeSlicer's printer-connection file endpoint (start=true).
 
-The default dry position lives in dry_position.json next to this script and is
-captured from the printer's current XYZ with `--use-current`. A run proceeds
-only when the printer stands at that position, so heating happens where the
-operator parked the head and nothing moves.
+The default dry position lives in dry_position.json next to this script.
+A run proceeds only when the printer stands at that position, so heating
+happens where the operator parked the head and nothing moves.
 """
 import argparse
 import datetime
@@ -80,16 +79,6 @@ def load_default_position():
         return position, data.get('captured')
     except Exception as error:
         die('bad dry position file %s: %s' % (DEFAULT_POSITION_FILE, error))
-
-
-def save_default_position(position, source):
-    data = {
-        'position': position,
-        'captured': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
-        'source': source,
-    }
-    DEFAULT_POSITION_FILE.write_text(json.dumps(data, indent=2) + '\n')
-    return data
 
 
 def position_matches(left, right):
@@ -179,8 +168,6 @@ def main():
                         help='filament name shown on the screen (default %s)' % DEFAULT_MATERIAL)
     parser.add_argument('--printer', default='profile:mk4s-first',
                         help='PancakeSlicer printer connection id (default profile:mk4s-first)')
-    parser.add_argument('--use-current', action='store_true',
-                        help='save the printer\'s current XYZ as the new default dry position, then run')
     parser.add_argument('--show-default', action='store_true',
                         help='print the saved default dry position and exit')
     parser.add_argument('--gcode-only', action='store_true',
@@ -208,20 +195,14 @@ def main():
     if any(value is None for value in live_position.values()):
         die('printer did not report its current XYZ position')
 
-    if args.use_current:
-        saved = save_default_position(live_position, source='printer status, state %s' % state)
-        default_position, captured = saved['position'], saved['captured']
-        print('Saved default dry position: %s' % json.dumps(default_position))
-    else:
-        default_position, captured = load_default_position()
-        if default_position is None:
-            die('no saved default dry position (%s); run with --use-current to capture the printer\'s current XYZ'
-                % DEFAULT_POSITION_FILE)
-        if not position_matches(live_position, default_position):
-            die('printer is at X%s Y%s Z%s, default dry position is X%s Y%s Z%s; '
-                'move the head there, or run with --use-current to make the current position the new default'
-                % (live_position['X'], live_position['Y'], live_position['Z'],
-                   default_position['X'], default_position['Y'], default_position['Z']))
+    default_position, captured = load_default_position()
+    if default_position is None:
+        die('no saved default dry position (%s)' % DEFAULT_POSITION_FILE)
+    if not position_matches(live_position, default_position):
+        die('printer is at X%s Y%s Z%s, default dry position is X%s Y%s Z%s; '
+            'move the head there before starting'
+            % (live_position['X'], live_position['Y'], live_position['Z'],
+               default_position['X'], default_position['Y'], default_position['Z']))
 
     material = args.material.strip().upper() or DEFAULT_MATERIAL
     hours_text = ('%.2f' % args.hours).rstrip('0').rstrip('.')

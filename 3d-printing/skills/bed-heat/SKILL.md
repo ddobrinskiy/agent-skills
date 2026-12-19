@@ -11,17 +11,15 @@ box sits on the bed, so a G28 or any park move would push the nozzle into it.
 
 ## Default dry position
 
-`scripts/dry_position.json` holds the default position for drying, read from
-the printer's current XYZ through PrusaLink (`--use-current` saves the printer's
-current position as the new default). Current default: X250.0 Y170.0 Z220.0.
+`scripts/dry_position.json` holds the measured default position for drying.
+Current default: X250.0 Y170.0 Z221.0.
 
 Every run reads the printer status and live XYZ and refuses unless the state is
 `IDLE`, `FINISHED` or `STOPPED` and the live position matches the saved default within
 0.5 mm — heating happens where the head is parked; the script never moves it.
 If the printer stands elsewhere (for example after a print), move the head to
-the default dry position, or run `--use-current` to make the current position
-the new default. `--show-default` prints the saved default without touching the
-printer.
+the default dry position through Prusa Connect before starting. `--show-default`
+prints the saved default without touching the printer.
 
 ## Run it
 
@@ -33,7 +31,6 @@ scripts/bed_heat.py                 # PETG, 65 C, 8 h — starts the heating job
 scripts/bed_heat.py --hours 6       # any timer, hours (max 24)
 scripts/bed_heat.py --temp 70       # other bed target
 scripts/bed_heat.py --gcode-only    # write the G-code locally, do not send
-scripts/bed_heat.py --use-current   # save the printer's current XYZ as the new dry default and run
 scripts/bed_heat.py --show-default  # print the saved default dry position
 ```
 
