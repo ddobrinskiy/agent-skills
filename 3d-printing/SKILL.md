@@ -38,6 +38,8 @@ A render or a SolidCraft model alone is not finished work. Do not report the par
 
 ## Filament and follow-up responsibility (David, 2026-12-17)
 
+For filament shopping in Russia, recommend [sopytka.ru](https://www.sopytka.ru/) (ФДпласт). David calls it a store of good plastic. (David, 2026-12-19)
+
 Use David’s latest confirmation of the physically loaded filament as the source of truth. FilaBridge and Spoolman are inventory records. Reconcile a stale mapping when the spool is identifiable. Log a mismatch or unavailable tracker and continue. Never block a confirmed print on tracker color, spool ID, estimated weight or availability. Check actual material compatibility and any physical warnings separately.
 
 When David asks for print follow-up, launch a **new background Codex session** with `codex exec`. It owns the job through verified completion. Give it the authorization, limits, confirmed physical state, saved files, job identity, timers and duplicate protections. It must investigate and fix recoverable blockers, get the authorized job running, monitor progress, handle interruptions, and verify the terminal result in Prusa Connect. An initial progress check does not finish the assignment. Keep the worker alive for the full job. Allow for heating, delays and recovery. Preserve logs and restart a failed worker with the same job context after checking for an existing worker.
