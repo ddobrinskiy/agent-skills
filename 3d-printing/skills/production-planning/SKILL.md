@@ -14,7 +14,7 @@ David uses two production terms (David, 2026-12-17):
 1. **The printer runs only while Vika is away.** David at home does not matter (David, 2026-12-17: «можно печатать только когда Вика уходит из дома. При этом наличие Давида дома не важно»). Guests or a cleaner at home still block printing. `calendar-rules.yaml` lists the people who must be away in `required_away: [vika]`.
 2. **No night printing.** The noise wakes Vika. A print starts and ends between `day_start` and `day_end` (08:00-23:00).
 3. **One hour before and after every away event.** Vika leaves an hour early and comes back about an hour after the event. 
-4. **One plate per window.** Only a person can clear the bed. A plate fits a window when `est_min` + 10% + 15 min of heating ≤ the window.
+4. **Manual placement only (David, 2026-12-19).** Never assign a queued plate to a window unless David asks. Keep a 15-minute changeover between plates. Only a person can clear the bed. A plate fits a window when `est_min` + 10% + 15 min of heating ≤ the window.
 5. Overnight starts described elsewhere in the 3d-printing skill are retired. Schedule every start inside a window.
 
 ## Who is where: the calendar
@@ -37,11 +37,11 @@ a recurring pattern goes into `both`, `occupied`, `ignore` or `owners`; a single
 `/home/david/simba/scripts/3d-printing/print_plan.py` (uv script, run with `uv run`).
 
 ```sh
-uv run /home/david/simba/scripts/3d-printing/print_plan.py --days 7 --out /tmp/3d-print-plan --write-schedule
+uv run /home/david/simba/scripts/3d-printing/print_plan.py --from-api --out /tmp/3d-print-plan --write-schedule
 ```
 
-It reads the calendar, applies the rules, finds windows, takes plates from the project cards (`status: ready|printing`,
-plate `state: todo` with `est_min`, sorted by `want`, `priority`, longest first) and gives each window the first plate that fits.
+Use the API to preserve the saved queue order, plate IDs and explicit assignments.
+Without the service the local report lists windows and plates separately.
 It writes `plan-YYYYMMDD.png`, `plan.json` and `summary.md` into `--out` and prints the summary.
 `--write-schedule` also updates `40_resources/3d_printing/Production Schedule.md` and `schedule/plan.png` in the vault: this is the MPS.
 Use `--start YYYY-MM-DD` for another week and `--events FILE` to test with saved calendar JSON.
@@ -52,9 +52,9 @@ Project cards: see `../project-cards/SKILL.md`.
 A finished part enters the queue through its project card only: `status: ready`,
 `want: now` when David asked to queue it, and a `state: todo` plate with `file`, `slice`,
 `request`, `est_min`, `grams` and `spool`. `40_resources/3d_printing/Print Queue.base`
-shows it in «Сейчас»; Print Plan reads the same cards and proposes the plate into the first
-fitting free window (or lists it in the right-hand queue until placed). Run
-`print_plan.py --write-schedule` (or use the Print Plan page) to update
+shows it in «Сейчас»; Print Plan reads the same cards and keeps the plate in the queue until David places it.
+Search by ID. Dragging within the queue changes only its order. Yellow means pinned and green means armed. Run
+`print_plan.py --from-api --write-schedule` (or use the Print Plan page) to update
 `Production Schedule.md`. Never keep a second queue list.
 
 ## Telegram topic «3D-печать»
@@ -62,7 +62,7 @@ fitting free window (or lists it in the right-hand queue until placed). Run
 David's private chat with Hermes has the topic «3D-печать» 🖨 (chat `498945`, thread `552027`). All 3D-printing talk goes there.
 The Hermes cron job «3D-печать — утренний план MPS» runs every day at 08:00 Moscow time and posts:
 1. The PNG timeline (`MEDIA:<png path>` on its own line).
-2. The summary: windows with the proposed plate, ready plates without a window, `want: now` projects that need slicing or design, and the events the rules guessed.
+2. The summary: windows with explicit assignments, ready plates without a window, `want: now` projects that need slicing or design, and the events the rules guessed.
 3. At most three short questions. Ask only what changes the plan.
 
 Write in Russian, in short sentences, one fact per line. No emoji decoration.
@@ -78,6 +78,6 @@ Write in Russian, in short sentences, one fact per line. No emoji decoration.
 
 ## Plate order and filament changes (2026-12-17)
 
-- Plates of one project go in card order. Put a trial (fit-check) plate first: the planner gives a later plate a window only after every earlier todo plate of that project has one.
+- Respect the saved queue order. Never infer a slot or permission to start from queue position.
 - Give a card or a plate `spool: <Spoolman id>`. The planner reads the loaded spool from FilaBridge and writes «До ухода смени пластик на катушку #N» when a window needs another spool. Only a person can change filament, so this line is a task for David before he leaves.
 - Plate state `printing` keeps a plate that is on the printer now out of the plan.

@@ -48,10 +48,9 @@ plates:
 - `file` must point to an existing G-code file; `slice`, `request`, `est_min`, `grams` and
   `spool` are what slicing and Print Plan need. Add the full part as a `todo` plate; do not
   queue Fit/short test plates unless David asks to print them.
-- `want: now` puts it into «Сейчас» and lets Print Plan propose it into the first fitting
-  free window. `want: soon` / `someday` keep it in those views; `on-hold` hides it.
+- `want: now` puts it into «Сейчас» in the manual queue. Only David chooses a slot. `want: soon` / `someday` keep it in those views; `on-hold` hides it.
 - After editing the card, check that Print Plan parsed it (the plate appears in its queue or
-  a proposed window; `print_plan.py --write-schedule` updates
+  an explicitly assigned window; `print_plan.py --from-api --write-schedule` updates
   `40_resources/3d_printing/Production Schedule.md`). Only then say it is queued.
 - Commit the card and model files. Never hand-edit `Print Queue.md` or `Print Queue.base`.
 
