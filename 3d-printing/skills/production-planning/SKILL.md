@@ -55,6 +55,7 @@ A finished part enters the queue through its project card only: `status: ready`,
 `request`, `est_min`, `grams` and `spool`. `40_resources/3d_printing/Print Queue.base`
 shows it in «Сейчас»; Print Plan reads the same cards and keeps the plate in the queue until David places it.
 Search by ID. Dragging within the queue changes only its order. Yellow means pinned and green means armed. Run
+Print Plan shows approximate filament cost in whole rubles (David, 2026-12-20). Keep fractional grams and round only the final estimate. History uses recorded grams and the current spool price.
 `print_plan.py --from-api --write-schedule` (or use the Print Plan page) to update
 `Production Schedule.md`. Never keep a second queue list.
 
