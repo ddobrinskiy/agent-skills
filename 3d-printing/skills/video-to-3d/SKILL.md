@@ -7,6 +7,30 @@ description: Reverse engineer a room, furniture or part from video into a scaled
 
 Keep personal footage, extracted frames, point clouds and camera metadata private. For a selected Immich photo URL, use the authorized client to fetch the original asset by ID. Keep API keys out of logs and deliverables. Check duration, rotation, resolution and frame rate before sampling. Separate each clip and preserve timestamps.
 
+## Narrated walkthroughs
+
+David prefers [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) with word timestamps for his narrated 3D references. Use the existing paid account on nest. Keep images local. Send only the extracted audio when authorized. Respect offline or privacy constraints. Keep raw media and transcripts in a private temporary directory outside Git.
+
+1. Check the audio and video start offsets with ffprobe. Extract mono audio once. Use a private working directory and disable shell tracing. Reuse an existing transcription for the same recording.
+2. On nest use the SOPS-managed ElevenLabs credential and local egress below. Pass the key to curl on a private pipe. Never put its value in the command line, logs, notes or a file. Stop on errors before retrying a paid request.
+
+   ```bash
+   set -euo pipefail
+   umask 077
+   test ! -e words.json
+   ffmpeg -v error -i "$clip" -vn -ac 1 -ar 16000 audio.wav
+   sudo -n /run/current-system/sw/bin/bash -c 'IFS= read -r key < /run/secrets/elevenlabs-key || test -n "$key"; printf "xi-api-key: %s\n" "$key"' |
+     curl -fsS --proxy http://127.0.0.1:18180 -H @- \
+       -F model_id=scribe_v2 -F timestamps_granularity=word \
+       -F tag_audio_events=false -F file=@audio.wav \
+       -o words.json https://api.elevenlabs.io/v1/speech-to-text
+   python "$skill/scripts/timed_speech.py" words.json "${offset_seconds:-0}" > cues.txt
+   ```
+
+   Set `skill` to this skill directory and `offset_seconds` to audio start minus video start, plus the original time of any clip trim.
+3. Read the compact cues alongside a contact sheet. Match pointing gestures, ruler endpoints and displays to their timestamps. Inspect nearby frames before and after each reference. Overlay cues below the frames when useful. Keep full audio and raw word JSON out of model context. Listen directly only to unclear intervals, transcription conflicts or when transcription is unavailable.
+4. Distinguish spoken numbers, displayed readings and estimates. Apply David’s explicit corrections. Record relevant dimensions in the project note.
+
 ## Recover geometry
 
 - Inspect a contact sheet first. Identify shared views, reference objects and moving parts. Mask reflections, people and changing screens when they disrupt tracking.
