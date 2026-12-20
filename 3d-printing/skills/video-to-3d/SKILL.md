@@ -9,9 +9,11 @@ Keep personal footage, extracted frames, point clouds and camera metadata privat
 
 ## Narrated walkthroughs
 
-David prefers [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) with word timestamps for his narrated 3D references. Use the existing paid account on nest. Keep images local. Send only the extracted audio when authorized. Respect offline or privacy constraints. Keep raw media and transcripts in a private temporary directory outside Git.
+**ElevenLabs Scribe only — never transcribe locally.** David authorizes [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) on the existing paid nest account for narrated Video to 3D references. Send only the extracted audio. Keep video and frames local. Require word-level start and end timestamps (`scribe_v2`, `timestamps_granularity=word`). Never use Whisper, another provider or direct model listening, even as a preliminary pass or fallback. If upload is disallowed, Scribe fails or timestamps are missing, stop transcription and tell David. Do not silently switch methods.
 
-1. Check the audio and video start offsets with ffprobe. Extract mono audio once. Use a private working directory and disable shell tracing. Reuse an existing transcription for the same recording.
+Keep raw media and transcripts in a private temporary directory outside Git.
+
+1. Check the audio and video start offsets with ffprobe. Extract mono audio once. Use a private working directory and disable shell tracing. Reuse only a verified Scribe transcript with word timestamps for the same recording.
 2. On nest use the SOPS-managed ElevenLabs credential and local egress below. Pass the key to curl on a private pipe. Never put its value in the command line, logs, notes or a file. Stop on errors before retrying a paid request.
 
    ```bash
@@ -28,7 +30,7 @@ David prefers [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/speec
    ```
 
    Set `skill` to this skill directory and `offset_seconds` to audio start minus video start, plus the original time of any clip trim.
-3. Read the compact cues alongside a contact sheet. Match pointing gestures, ruler endpoints and displays to their timestamps. Inspect nearby frames before and after each reference. Overlay cues below the frames when useful. Keep full audio and raw word JSON out of model context. Listen directly only to unclear intervals, transcription conflicts or when transcription is unavailable.
+3. Read the compact cues alongside a contact sheet. Match pointing gestures, ruler endpoints and displays to their timestamps. Inspect nearby frames before and after each reference. Overlay cues below the frames when useful. Keep full audio and raw word JSON out of model context. For unclear speech, check the corresponding frames and ask David if the ambiguity matters.
 4. Distinguish spoken numbers, displayed readings and estimates. Apply David’s explicit corrections. Record relevant dimensions in the project note.
 
 ## Recover geometry
