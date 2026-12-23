@@ -24,3 +24,5 @@ Keep cookies, download URLs and credentials private. For a repeatable client wit
 ## Verify the file
 
 Check the file size against the listing, identify the actual format and inspect the contents. Check STEP bodies and units before using them as fit references. Preserve 3MF negative volumes, modifiers and printer settings or verify their conversion before slicing. Store files persistently when needed. Report success only after verification. Never start a print without authorization.
+
+Before you hand a part to slicing, run [the load check](../load-check/SKILL.md). Check the author's orientation too.

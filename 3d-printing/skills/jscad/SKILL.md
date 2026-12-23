@@ -30,3 +30,5 @@ The local app bundles its core JSCAD libraries. External dependencies can
 require jsDelivr; the optional upstream remote-file proxy is not installed. See
 [the upstream editor README](https://github.com/hrgdavor/jscadui/tree/main/apps/jscad-web)
 and the [JSCAD modeling documentation](https://jscad.app/docs/).
+
+Before you hand a part to slicing, run [the load check](../load-check/SKILL.md). Do it while the shape is still easy to change: root fillets and ribs belong in the CAD model.

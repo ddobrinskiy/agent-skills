@@ -23,6 +23,7 @@ Making or preparing a new part means **three deliverables**, not one:
 
 A render or a SolidCraft model alone is not finished work. Do not report the part done until the queue card is written and Print Plan sees it (or David explicitly stopped at the sketch/CAD stage). Never keep a separate queue list: `Print Queue.base` and Print Plan read project cards.
 
+- **Before choosing an orientation or slicing any part, including downloaded models and re-slices: run the load check in `skills/load-check/SKILL.md`.** Do it even when the part looks simple. (David, 2026-12-23)
 - What is printed, what waits and what David wants now; where project files and cards live: read `skills/project-cards/SKILL.md`. Update the card after every download, slice and print.
 - When to print, free windows from the family calendar, the weekly plan (MPS/FCS) and the Telegram topic «3D-печать»: read `skills/production-planning/SKILL.md`.
 - Searching Printables, evaluating models, downloading files and verifying them: read `skills/printables-browse/SKILL.md`. Use `browse` first.

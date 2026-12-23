@@ -17,6 +17,7 @@ The schema, statuses and rules are in `40_resources/3d_printing/projects/README.
 - `want`: `now | soon | someday`. This is what David wants to print now and what can wait. Only David sets `now`, unless he asks you to.
 - `priority`: 1 (highest) to 5.
 - `plates`: the unit of planning. Each plate has `name`, `file`, `slice`, `est_min`, `grams` and `state: todo | scheduled | printed | failed`.
+- `load_check` on every plate: the result line from `../load-check/SKILL.md`. The queue check rejects a live plate without it.
 - `blocked_by` for `on-hold`, `next` for the next physical step.
 
 ## Adding a finished part to the queue
@@ -42,6 +43,7 @@ plates:
     est_min: 88
     grams: 20
     spool: 4
+    load_check: "PASS: 4 Н на краю 87 мм, рывок 50 Н, запас 2,4"
     state: todo
 ```
 

@@ -28,6 +28,11 @@ The tested starter profiles are printer `profile:mk4s-first` (MK4S 0.4, High-flo
 
 PancakeSlicer 0.5.14 also contains a CLI. On nest, `sudo podman exec pancakeslicer /app/engine/orca-webapp-server version` checks the binary; the HTTP API scripts above avoid needing sudo. Do not use printer-control commands without authorization.
 
+## Load check comes first
+
+Do not submit a slice for a part until `../load-check/SKILL.md` gives `none`, PASS or a REVIEW that David accepted.
+A downloaded model's default orientation is not evidence. (David, 2026-12-23)
+
 ## Scheduled prints
 
 Test with the live preflight data and only the printer send mocked. Separately test an expired slice, stale and unavailable tracker, IDLE with confirmed clearance, changed prior job, busy printer, pending transfer and duplicate attempt. Do not substitute ideal spool and readiness values for the live test. Test the independent Codex worker and Herdr parent delivery path separately. Follow the [global follow-up procedure](../../SKILL.md#filament-and-follow-up-responsibility-david-2026-12-17) through the terminal job result.

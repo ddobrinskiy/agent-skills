@@ -142,3 +142,5 @@ A worked example is
 `40_resources/3d_printing/projects/hsw-camera-mount/`: assembly, two
 printable parts and a Fit room, with `cad/build_models.py`, `solidcraft/*.sc`,
 `exports/*.step|stl|glb`, `cad/rooms/*.json` and a BOM in the project card.
+
+Before you hand a part to slicing, run [the load check](../load-check/SKILL.md). Do it while the shape is still easy to change: root fillets and ribs belong in the CAD model.
