@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMBA · 3D</title><style>/*STYLE*/</style>
+<body>
+<header><b><svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 1 25 8v12l-12 7-12-7V8ZM1 8l12 7 12-7M13 15v12M7 11 19 5"/></svg>SIMBA <em>/ 3D</em></b>
+<h1></h1><select aria-label="Вариант" id="version"></select></header>
+<main>
+<section>
+<div id="space"><canvas aria-label="3D-модель"></canvas>
+<div id="error">Загрузка модели…</div>
+<div class="tools"><button id="pick">Деталь</button><button id="measure">Измерить</button><button id="pin">Правка</button></div>
+<div id="dots"></div>
+<div id="readout" role="status"></div>
+</div>
+<div id="nav"><button id="iso">Объём</button><button id="front">Спереди</button><button id="top">Сверху</button><button id="side">Сбоку</button><button id="reset" title="Сбросить вид">↺</button></div>
+<footer>Правая кнопка — вращать · Средняя — сдвиг · Колесо — масштаб</footer>
+</section>
+<aside>
+<nav><button id="design">Модель</button><button id="test">Проверка</button><button id="make">Сборка</button></nav>
+<article>
+<p id="summary"></p>
+<div id="designPane"><strong id="overall"></strong>
+<div class="row"><label for="explode">Разнести детали</label><output id="amount"></output></div>
+<input type="range" id="explode" value="0" aria-label="Разнести детали">
+<div class="row"><label for="cut">Разрез</label><select id="cut" aria-label="Плоскость разреза"><option value="">Выкл.</option><option>X</option><option>Y</option><option>Z</option></select></div>
+<input hidden id="plane" type="range" value="50" aria-label="Положение сечения">
+<h2>Детали · габариты STL, мм</h2><div id="parts"></div>
+</div>
+<div id="testPane" hidden>
+<div id="drive"><div class="row"><label for="travel"></label><output id="travelValue"></output></div>
+<input type="range" id="travel" value="0" aria-label="Ход механизма">
+<small>Показан заданный ход. Усилия и деформации не моделируются.</small></div>
+<h2>Что проверить</h2><ul id="checks"></ul>
+</div>
+<div id="makePane" hidden>
+<h2>Комплект</h2><div id="bom"></div>
+<h2>Порядок сборки</h2><ol id="steps"></ol>
+<div id="links"></div>
+</div>
+<div id="edit" hidden>
+<h2>Правка для агента</h2>
+<p id="anchor"></p>
+<textarea id="change" rows="2" placeholder="Что изменить?" aria-label="Текст правки"></textarea>
+<button id="copy">Скопировать запрос</button>
+<textarea id="request" rows="5" readonly hidden aria-label="Запрос для агента"></textarea>
+<small>Вставьте запрос в чат. Изменения не отправляются автоматически.</small>
+</div>
+</article>
+</aside>
+</main><script>/*APP*/</script></body></html>

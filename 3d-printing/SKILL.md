@@ -17,7 +17,7 @@ David uses a Prusa MK4S and prefers a browser-based, self-hosted workflow. The n
 
 Making or preparing a new part means **three deliverables**, not one:
 
-1. **HTML renderer** — an interactive Three.js render/sketch in the project folder (`skills/browser-3d-sketch/SKILL.md`), published and linked from the card when David needs to see it.
+1. **Interactive 3D artifact** — use [3D Builds](skills/3d-builds/SKILL.md) for physical design reviews and revisions. Keep the source in the project folder. Publish each artifact separately via `nest-share --private --scripts` on files.gnez.do and link it from the card.
 2. **SolidCraft project** — the editable parametric model in SolidCraft Live, with the complete object and a Fit tab when there are mating fits (`skills/solidcraft/SKILL.md`). Attach print files, preview and editable source to the matching revision.
 3. **Slice and queue** — slice the full printable plate in PancakeSlicer, save the request/G-code/slice, and put the plate into the queue through the project card (`skills/project-cards/SKILL.md`, `skills/production-planning/SKILL.md`): `status: ready`, `want: now` when David asked to queue (only David sets `now` otherwise), plate `state: todo` with `file`, `slice`, `request`, `est_min`, `grams`, `material`, `spool`.
 
