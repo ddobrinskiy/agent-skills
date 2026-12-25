@@ -43,3 +43,16 @@ footer{display:none}#readout{font-size:12px;bottom:2px}#summary{font-size:14px;m
 #overall{display:block;color:var(--green);font-size:14px;font-weight:600;background:#e9eee7;padding:9px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
 #links button{white-space:normal;overflow-wrap:anywhere;border:1px solid var(--line);margin:7px 4px 0 0}
 @media(max-width:365px){#nav button{font-size:12px;padding:6px}.tools button{padding:6px 9px}}
+#preview,#bed,#delta,#forces{padding:10px 12px;border-radius:12px;background:#e7eee8;font-size:14px;margin:10px 0}
+#preview{background:#ffefd6;color:#633b11}#preview button{text-decoration:underline}
+#dimensions output,#height,#forceValue{white-space:nowrap;font-variant-numeric:tabular-nums}
+#plates button,#compare{white-space:normal;width:100%;margin:8px 0;border:1px solid #79988a}
+#send{background:var(--green);color:white;margin-right:5px}#copy{color:var(--green);background:#e2ebe5}
+button:disabled{opacity:.55;cursor:default}
+#collision,#supportLabel{color:#a84216}#diff span{display:block;color:#12654f}#diff span+span{color:#a84216}
+header h1{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+header select{max-width:35%;text-overflow:ellipsis}
+#bed input[type=checkbox]{accent-color:#b95013}
+header select:disabled{display:none}
+#summary:empty{display:none}
+#edit button{min-height:40px}

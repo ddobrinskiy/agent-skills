@@ -18,9 +18,12 @@ const motion = z
     degrees: z.number().default(0),
   })
   .refine((m) => m.degrees || Math.hypot(...m.delta), 'motion must move')
+const { recipe, parameters, commands } = require('./recipe.cjs')
+const { mesh } = require('../assets/recipe.cjs')
 const part = z.strictObject({
   id,
   name: text,
+  recipe: recipe.optional(),
   color: z.string().regex(/^#[0-9a-f]{6}$/i),
   file: file.regex(/\.stl$/i),
   note: text.optional(),
@@ -32,6 +35,10 @@ const plate = z.strictObject({
   name: text,
   url: z.string().regex(/^https:\/\/slicer\.gnez\.do\/p\/[a-zA-Z0-9_-]+$/),
   minutes: z.number().positive().optional(),
+  gcode: z
+    .string()
+    .regex(/^[A-Za-z0-9_-][A-Za-z0-9_.-]*\.gcode$/)
+    .optional(),
   grams: z.number().positive().optional(),
 })
 const items = z.array(text).min(1)
@@ -42,6 +49,16 @@ const version = z.strictObject({
   checks: items,
   steps: items,
   motion: motion.optional(),
+  parameters: parameters.default([]),
+  compareTo: text.optional(),
+  load: z
+    .strictObject({
+      point: vector,
+      direction: vector.refine((v) => Math.hypot(...v) > 0),
+      newtons: z.number().positive(),
+      armMM: z.number().positive(),
+    })
+    .optional(),
   files: z.array(file).default([]),
   plates: z.array(plate).default([]),
   cad: z
@@ -65,6 +82,8 @@ function build(input, out, fit) {
   unique(doc.versions.map((v) => v.label))
   const files = new Map(),
     geometry = {},
+    beds = {},
+    diffs = {},
     assets = {}
   function read(name) {
     if (files.has(name)) return files.get(name)
@@ -77,11 +96,30 @@ function build(input, out, fit) {
     return bytes
   }
   for (const v of doc.versions) {
+    unique(v.parameters.map((p) => p.id))
+    for (const param of v.parameters)
+      if (!v.parts.some((p) => p.recipe?.some((s) => Object.values(s.params).includes(param.id))))
+        throw Error('Unused dimension')
+    if (v.compareTo) {
+      const other = doc.versions.find((o) => o.label === v.compareTo)
+      if (!other || other === v) throw Error('Invalid comparison')
+    }
+    for (const plate of v.plates)
+      if (plate.gcode) {
+        const parsed = require('./bed.cjs').bed(read(plate.gcode))
+        const info = parsed.info
+        if (
+          (plate.minutes && Math.abs(plate.minutes - info.minutes) > 1) ||
+          (plate.grams && Math.abs(plate.grams - info.grams) > 0.02)
+        )
+          throw Error('Wrong slice metrics')
+        Object.assign(plate, info)
+        beds[plate.gcode] = parsed
+      }
     unique(v.parts.map((p) => p.id))
     if (v.motion && !v.parts.some((p) => p.id === v.motion.part)) throw Error('Unknown moving part')
     v.files.forEach(read)
-    for (const { file: name } of v.parts) {
-      if (geometry[name]) continue
+    for (const { file: name, recipe: ops } of v.parts) {
       const bytes = read(name)
       const g = new STLLoader().parse(
         bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
@@ -93,9 +131,39 @@ function build(input, out, fit) {
       const { min, max } = g.boundingBox
       if (min.toArray().some((a, i) => a >= max.getComponent(i))) throw Error('Flat STL: ' + name)
       Object.assign(assets[name], { triangles: pos.count / 3, boundsMM: [min.toArray(), max.toArray()] })
+      if (ops) {
+        commands(v.parameters, ops)
+        const values = Object.fromEntries(v.parameters.map((p) => [p.id, p.value]))
+        const coords = mesh(ops, values)
+        for (let i = 0; i < 3; i++) {
+          let low = Infinity,
+            high = -Infinity
+          for (let j = i; j < coords.length; j += 3) {
+            low = Math.min(low, coords[j])
+            high = Math.max(high, coords[j])
+          }
+          if (Math.abs(low - min.getComponent(i)) > 0.05 || Math.abs(high - max.getComponent(i)) > 0.05)
+            throw Error('Preview/STL bounds differ')
+        }
+        for (const p of v.parameters)
+          for (const edge of [p.min, p.max]) mesh(ops, { ...values, [p.id]: edge })
+      }
       geometry[name] = Buffer.from(pos.array.buffer).toString('base64')
     }
   }
+  for (const [index, v] of doc.versions.entries())
+    if (v.compareTo) {
+      const other = doc.versions.find((o) => o.label === v.compareTo)
+      const result = require('node:child_process').spawnSync(
+        'uv',
+        ['run', path.join(__dirname, 'compare.py'), path.dirname(input)],
+        { input: JSON.stringify([v, other]), encoding: 'utf8', maxBuffer: 64000000 },
+      )
+      if (result.status !== 0) throw Error(result.stderr || result.error)
+      const diff = JSON.parse(result.stdout)
+      diffs[index] = diff
+      v.difference = { addedMM3: diff.added.mm3, removedMM3: diff.removed.mm3 }
+    }
   const base = path.join(__dirname, '../assets')
   const bundle = esbuild.buildSync({
     entryPoints: [path.join(base, 'viewer.js')],
@@ -119,7 +187,10 @@ function build(input, out, fit) {
     })
   }
   const manifest = JSON.stringify({ ...doc, assets }, null, 2)
-  const data = JSON.stringify({ doc: JSON.parse(manifest), geometry }).replaceAll('<', '\\u003c')
+  const data = JSON.stringify({ doc: JSON.parse(manifest), geometry, beds, diffs }).replaceAll(
+    '<',
+    '\\u003c',
+  )
   const html = fs
     .readFileSync(path.join(base, 'page.html'), 'utf8')
     .replace('/*STYLE*/', () => fs.readFileSync(path.join(base, 'style.css'), 'utf8'))

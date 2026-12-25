@@ -3,7 +3,7 @@ const fs = require('node:fs'),
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const csp =
-  "sandbox allow-same-origin allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  "sandbox allow-same-origin allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src https://files.sso.gnez.do/api/3d-feedback; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 function findBrowser() {
   if (process.env.CHROME) return process.env.CHROME
   const root = '/nix/store'
@@ -28,7 +28,8 @@ async function check(browser, root, phone) {
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
   })
-  const url = 'https://build.test/preview/'
+  const sent = []
+  const url = 'https://files.sso.gnez.do/2026-12-25/3d-preview/'
   await page.route('**/*', (r) =>
     r.request().url() === url
       ? r.fulfill({
@@ -36,7 +37,12 @@ async function check(browser, root, phone) {
           contentType: 'text/html',
           headers: { 'Content-Security-Policy': csp },
         })
-      : r.abort(),
+      : r.request().url() === 'https://files.sso.gnez.do/api/3d-feedback'
+        ? (() => {
+            sent.push(r.request().postDataJSON())
+            return r.fulfill({ status: 201, json: { receipt: 'c'.repeat(24) } })
+          })()
+        : r.abort(),
   )
   const state = () => page.evaluate(() => window.buildState())
   const click = (id) => page.locator('#' + id)[phone ? 'tap' : 'click']()
@@ -66,6 +72,27 @@ async function check(browser, root, phone) {
         assert.equal((await state()).view, key)
       }
       const orig = (await state()).parts
+      if (v.compareTo) {
+        await click('compare')
+        assert.equal((await state()).mode, 'compare')
+        assert.match(await page.textContent('#diff'), /мм³/)
+        await slide('opacity', 45)
+        await click('compare')
+        assert.equal((await state()).mode, '')
+      }
+      for (const p of v.parameters || []) {
+        const id = 'param-' + p.id
+        const alt = p.value !== p.min ? p.min : p.max
+        await slide(id, alt)
+        const edit = await state()
+        assert.equal(edit.dimensions[p.id], alt)
+        assert(edit.dirty)
+        assert(!(await page.isVisible('#summary')))
+        assert(edit.parts.some((part) => part.preview))
+        await click('restore')
+        assert.deepEqual((await state()).parts, orig)
+        assert(!(await state()).dirty)
+      }
       if (await page.isVisible('#explode')) {
         await slide('explode', 100)
         assert.notDeepEqual((await state()).parts, orig)
@@ -89,7 +116,28 @@ async function check(browser, root, phone) {
         await slide('travel', 0)
         assert.deepEqual((await state()).parts, orig)
       }
+      if (v.load) {
+        await slide('force', 50)
+        assert((await page.textContent('#moment')).includes(String((50 * v.load.armMM) / 1000)))
+      }
       await click('make')
+      for (const [index, p] of v.plates.filter((p) => p.gcode).entries()) {
+        const button = page.locator('#plates button').nth(index)
+        await button.click()
+        const plate = await state()
+        assert.equal(plate.mode, p.gcode)
+        assert.deepEqual(plate.paths, [p.segments - p.supports, p.supports])
+        if (p.supports) {
+          await click('supports')
+          assert.equal((await state()).paths[1], 0)
+        }
+        await slide('layer', 1)
+        const paths = (await state()).paths
+        assert(paths[0] + paths[1] > 0 && paths[0] + paths[1] < p.segments)
+        await button.click()
+        assert.equal((await state()).mode, '')
+      }
+
       assert.equal(await page.locator('#steps li').count(), v.steps.length)
       assert.deepEqual(
         await page.locator('#links a').evaluateAll((as) => as.map((a) => a.href)),
@@ -135,6 +183,10 @@ async function check(browser, root, phone) {
           n <= doc.assets[part.file].boundsMM[1][i] + 0.01,
       ),
     )
+    await click('send')
+    await page.locator('#receipt').filter({ hasText: 'cccccccc' }).waitFor()
+    assert.deepEqual(sent, [req])
+    assert.equal(req.publication, new URL(url).pathname)
     await click('measure')
     await press(...hit)
     await press(hit[0] + 4, hit[1])

@@ -1,9 +1,11 @@
 {
   "private": true,
   "dependencies": {
-    "three": "0.180.0",
+    "@jscad/modeling": "2.13.0",
     "esbuild": "0.27.7",
-    "zod": "4.1.12",
-    "playwright": "1.62.1"
+    "playwright": "1.62.1",
+    "three": "0.180.0",
+    "three-mesh-bvh": "0.10.1",
+    "zod": "4.1.12"
   }
 }

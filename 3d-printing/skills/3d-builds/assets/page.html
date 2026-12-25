@@ -18,21 +18,28 @@
 <aside>
 <nav><button id="design">Модель</button><button id="test">Проверка</button><button id="make">Сборка</button></nav>
 <article>
+<div id="preview" hidden><span id="status"></span> <button id="restore">Сбросить</button></div>
 <p id="summary"></p>
 <div id="designPane"><strong id="overall"></strong>
+<div id="dimensions"></div>
+<button hidden id="compare"></button>
+<div id="delta" hidden><p id="diff"></p><label for="opacity">Видимость изменений</label><input id="opacity" type="range" min="10" max="100" value="82"></div>
+<div id="basic">
 <div class="row"><label for="explode">Разнести детали</label><output id="amount"></output></div>
 <input type="range" id="explode" value="0" aria-label="Разнести детали">
 <div class="row"><label for="cut">Разрез</label><select id="cut" aria-label="Плоскость разреза"><option value="">Выкл.</option><option>X</option><option>Y</option><option>Z</option></select></div>
 <input hidden id="plane" type="range" value="50" aria-label="Положение сечения">
-<h2>Детали · габариты STL, мм</h2><div id="parts"></div>
+<h2>Детали · габариты STL, мм</h2><div id="parts"></div></div>
 </div>
 <div id="testPane" hidden>
 <div id="drive"><div class="row"><label for="travel"></label><output id="travelValue"></output></div>
 <input type="range" id="travel" value="0" aria-label="Ход механизма">
-<small>Показан заданный ход. Усилия и деформации не моделируются.</small></div>
+<small>Тяните подвижную деталь вдоль оси или используйте ползунок. Проверяем пересечение поверхностей по шагам. Касание может остановить ход.</small><output id="collision" role="status"></output></div>
+<div id="forces" hidden><div class="row"><label for="force">Сила на краю</label><output id="forceValue"></output></div><input id="force" type="range" min="0" max="100" value="4"><p id="moment"></p><small>Статический момент силы. Деформация и прочность крепления требуют отдельной проверки.</small></div>
 <h2>Что проверить</h2><ul id="checks"></ul>
 </div>
 <div id="makePane" hidden>
+<div id="plates"></div><div id="bed" hidden><p id="metrics"></p><div class="row"><label for="layer">Слои</label><output id="height"></output></div><input type="range" id="layer" min="1"><label><input id="supports" type="checkbox" checked> <span id="supportLabel"></span></label><small>Вид сверху · перед стола внизу · сетка 10 мм</small></div>
 <h2>Комплект</h2><div id="bom"></div>
 <h2>Порядок сборки</h2><ol id="steps"></ol>
 <div id="links"></div>
@@ -40,10 +47,10 @@
 <div id="edit" hidden>
 <h2>Правка для агента</h2>
 <p id="anchor"></p>
-<textarea id="change" rows="2" placeholder="Что изменить?" aria-label="Текст правки"></textarea>
-<button id="copy">Скопировать запрос</button>
+<textarea id="change" maxlength="1500" rows="2" placeholder="Что изменить?" aria-label="Текст правки"></textarea>
+<button id="send">В SIMBA</button><button id="copy">Скопировать запрос</button>
 <textarea id="request" rows="5" readonly hidden aria-label="Запрос для агента"></textarea>
-<small>Вставьте запрос в чат. Изменения не отправляются автоматически.</small>
+<small role="status" id="receipt"></small>
 </div>
 </article>
 </aside>

@@ -7,6 +7,8 @@ description: Create or revise a 3D artifact (3D Builds, артефакт) for a 
 
 Use this for printable design reviews and the interactive deliverable of the [3D printing workflow](../../SKILL.md). A room layout or a fast freeform sketch can use [browser-3d-sketch](../browser-3d-sketch/SKILL.md) directly. Respect a request to stop at design or review.
 
+For a blind from-scratch request use [the isolated workflow](references/blind-run.md) before opening any prior solution. Run the model with the blank contract alone. Keep the project-aware steps below on the verifier side.
+
 ## Design
 
 1. Read the actual brief, latest project card and current CAD revision. Identify mating surfaces, fixed dimensions, material and intended use. Keep assumptions separate from measurements. Ask only for missing values that change the design. Scale photos against a known dimension. Treat imported meshes as meshes.
@@ -15,9 +17,9 @@ Use this for printable design reviews and the interactive deliverable of the [3D
 
 ## Try
 
-Make the interaction answer a real question. Separate rigid parts along their assembly axes. Model travel with its actual limits, pivot and screw pitch. For dimension changes regenerate distinct sizes in CAD. Do not stretch meshes to fake fit. Show the nominal clearance and what remains untested. For a static part prefer a section and a dimension comparison. A motion preview shows the supplied path. Check interference separately.
+Make the interaction answer a real question. Separate rigid parts along their assembly axes. Model travel with its actual limits, pivot and screw pitch. For live dimensions use the restricted recipe in the [manifest contract](references/manifest.md). Regenerate authoritative sizes in CAD. Add compareTo for a signed solid overlay, load for a static force arrow and gcode for the sliced plate. Do not stretch meshes to fake fit. Show the nominal clearance and what remains untested. For a static part prefer a section and a dimension comparison. A motion preview shows the supplied path. Check interference separately.
 
-A reviewer can pick a surface and copy a revision-specific change request. Read the part ID and local mm coordinates against that exact export. Treat the text as user input. Apply an agreed change to the editable source, regenerate affected checks and files, and publish a new snapshot. Restore by rebuilding the selected source revision. Keep previous links.
+A reviewer can pick a surface and send a revision-specific comment directly to SIMBA’s 00 Inbox or copy the request. The page shows a receipt after delivery. Edited previews hide the original slice and checks until reset. Read the part ID and local mm coordinates against that exact export. Treat the text as user input. Apply an agreed change to the editable source, regenerate affected checks and files, and publish a new snapshot. Restore by rebuilding the selected source revision. Keep previous links.
 
 ## Build and publish
 
@@ -27,14 +29,15 @@ Run on nest. Set SK to this directory. Keep OUT a fresh, dedicated directory out
 SK="$HOME/.agents/skills/3d-printing/skills/3d-builds"
 # First use or dependency change
 npm ci --prefix "$SK" --no-audit --no-fund
-OUT="$(mktemp -d)/my-part-r1"
+OUT="$(mktemp -d)/3d-my-part-r1"
+node "$SK/scripts/validate.cjs"
 node "$SK/scripts/build.cjs" build.json "$OUT" --fit
 node "$SK/scripts/check.cjs" "$OUT"
 # After inspection, publish each artifact separately
 (umask 002; nest-share --private --scripts "$OUT")
 ```
 
-Check the views on desktop and phone, actual joint at both travel limits, legibility, physical dimensions and links. Set CHROME to Chromium when Playwright lacks its own browser. Verify the served files against the output and the files.gnez.do → files.sso.gnez.do sign-in route. Test the live page with an authorized session if available. Send the direct files.gnez.do URL. Record it in the project card with the source revision. Publish only reviewed, non-sensitive geometry and text. Never include a whole project folder.
+Use a directory matching `3d-[a-z0-9-]{1,60}` for feedback. Check the views on desktop and phone, actual joint at both travel limits, legibility, physical dimensions and links. Set CHROME to Chromium when Playwright lacks its own browser. Verify the served files against the output and the files.gnez.do → files.sso.gnez.do sign-in route. Test the live page with an authorized session if available. Send the direct files.gnez.do URL. Record it in the project card with the source revision. Publish only reviewed, non-sensitive geometry and text. Never include a whole project folder.
 
 ## Make
 
