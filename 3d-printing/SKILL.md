@@ -31,6 +31,7 @@ A render or a SolidCraft model alone is not finished work. Do not report the par
 - Monitoring the printer or accessing Prusa Connect Local: read `skills/prusa-connect/SKILL.md` inside this skill.
 - Printer-local PrusaLink access and prompts: read `skills/prusa-link/SKILL.md` inside this skill.
 - Browsing projects or slicing on the self-hosted PancakeSlicer: read `skills/pancake-slicer/SKILL.md` inside this skill.
+- For excessive travel, retractions, custom G-code or labelled A/B/C trials, read [G-code routing experiments](skills/gcode-routing/SKILL.md).
 - Reconstructing a room or object from video, scaling from reference sheets, and checking dimensions: read `skills/video-to-3d/SKILL.md`.
 - Quick interactive 3D sketches in one HTML file (Three.js, savcity palette, object callouts, true dimensions, transparent walls): read `skills/browser-3d-sketch/SKILL.md` inside this skill.
 - Visual parametric CAD in SolidCraft: read `skills/solidcraft/SKILL.md` inside this skill.
