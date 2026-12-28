@@ -10,6 +10,22 @@ Use the [3D printing workflow](../../SKILL.md) for the requested stage. For
 and any fit checks. Leave CAD, slicing and printer operations alone unless
 the request calls for them.
 
+## Default panel route (David, 2026-12-28)
+
+For HSW wall panels, default to **C — contour tree (древовидный обход)**,
+including branches on outside contours. This is David’s preference, not a
+verified speed or strength rating. Do not apply it to mounts, accessories,
+control samples or an explicit request for another route.
+
+Read [G-code routing](../gcode-routing/SKILL.md). Slice in PancakeSlicer,
+then postprocess offline. A slicer project alone does not reproduce C.
+Use the full-panel workflow in SIMBA `40_resources/3d_printing/projects/hsw-dresser/`,
+not the seven-cell coupon executable. For new source bytes, review the dialect,
+profile, physical dimensions and layer dependencies before extending coverage.
+Re-read each output against its own source and verify the delivered file hash.
+If unsupported or verification fails, hold that panel and report why. Never
+silently substitute stock G-code. Test the first joint before production.
+
 ## Choose colors
 
 David prefers **Garden** for HSW designs (2026-12-19). Show it first in
